@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>URNM-GEO | Plataforma Geográfica Completa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0a0f1e;
+            --surface: #131b2f;
+            --surface2: #1a2540;
+            --text: #e8edf5;
+            --text2: #a0b4cc;
+            --accent: #f0b90b;
+            --radius-sm: 12px;
+            --radius: 18px;
+            --transition: 0.2s ease;
+            --border-light: rgba(255, 255, 255, 0.08);
+            --chat-bg: #eef7fb;
+            --sent-bg: #42a5f5;
+            --received-bg: #ff8a80;
+            --header-gradient-start: #42a5f5;
+            --header-gradient-end: #1976d2;
+            --input-bg: #42a5f5;
+            --dict-accent: #6366f1;
+            --dict-surface: #1e2746;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 6px;
+            padding-bottom: 100px;
+            position: relative;
+            transition: background 0.2s, color 0.2s;
+        }
+        body::before {
+            content: "URNM - Universidade Rainha Nginga Mbande\nHonoris•Opus•Liberta\n\"Por uma Universidade moderna e reputada\"\nEnsino da Geografia.\n\nmarcelino paulo miguel";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            font-size: clamp(10px, 4vw, 28px);
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: rgba(240, 185, 11, 0.06);
+            white-space: pre-wrap;
+            text-align: center;
+            pointer-events: none;
+            z-index: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.3;
+            letter-spacing: 1px;
+            user-select: none;
+            backdrop-filter: blur(1px);
+            text-transform: uppercase;
+        }
+        .app {
+            width: 100%;
+            max-width: 640px;
+            position: relative;
+            z-index: 2;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .header {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 10px 14px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid var(--border-light);
+            backdrop-filter: blur(2px);
+        }
+        .header-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius);
+            background: linear-gradient(135deg, #f0b90b, #d97706);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        .header h1 {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--accent);
+        }
+        .user-badge {
+            background: var(--surface2);
+            border-radius: 30px;
+            padding: 5px 10px;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--accent);
+            cursor: pointer;
+            border: 1px solid rgba(240, 185, 11, 0.4);
+            white-space: nowrap;
+        }
+        .header-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .settings-icon, .about-icon {
+            background: var(--surface2);
+            width: 34px;
+            height: 34px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            transition: var(--transition);
+        }
+        .settings-icon:active, .about-icon:active {
+            transform: scale(0.92);
+        }
+        .section {
+            display: none;
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 16px 12px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border-light);
+            animation: fadeInUp 0.25s ease-out;
+            backdrop-filter: blur(4px);
+        }
+        .section.active {
+            display: block;
+        }
+        .section h3 {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--accent);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .menu-card {
+            background: var(--surface2);
+            border-radius: var(--radius);
+            padding: 10px 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 10px;
+        }
+        .menu-card:active {
+            transform: scale(0.95);
+            background: #212e4a;
+        }
+        .icon-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            margin: 0 auto 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .label {
+            font-weight: 600;
+            font-size: 10px;
+            line-height: 1.2;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 11px;
+            border: none;
+            cursor: pointer;
+            transition: 0.1s linear;
+            font-family: inherit;
+        }
+        .btn:active {
+            transform: scale(0.96);
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: #1a1a1a;
+            width: 100%;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #3a4a6e;
+            color: var(--text);
+            width: 100%;
+        }
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 10px;
+            border-radius: 20px;
+        }
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: var(--radius-sm);
+            border: 2px solid #2a3a5a;
+            background: #0d1425;
+            color: white;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+        .quiz-score {
+            background: var(--accent);
+            color: #1a1a1a;
+            border-radius: 40px;
+            padding: 5px 12px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+        .quiz-option {
+            background: var(--surface2);
+            margin: 6px 0;
+            padding: 10px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.1s;
+            font-size: 12px;
+        }
+        .quiz-option:active {
+            background: #2e3a5a;
+        }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(6px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-content {
+            background: var(--surface);
+            width: 85%;
+            max-width: 360px;
+            border-radius: 28px;
+            padding: 20px;
+            text-align: center;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .theme-option {
+            display: flex;
+            gap: 10px;
+            margin: 12px 0;
+        }
+        .theme-btn {
+            background: #2a3a5a;
+            padding: 8px;
+            border-radius: 60px;
+            flex: 1;
+            cursor: pointer;
+            font-size: 11px;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1f2a3e;
+            color: white;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 11px;
+            transition: 0.2s;
+            z-index: 1001;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        footer {
+            font-size: 8px;
+            text-align: center;
+            color: var(--text2);
+            margin-top: 12px;
+            opacity: 0.7;
+        }
+        hr {
+            margin: 6px 0;
+            border-color: #2a3a5a;
+        }
+        .resultado-destaque {
+            background: var(--surface2);
+            padding: 10px;
+            border-radius: var(--radius-sm);
+            margin-top: 8px;
+            font-weight: 600;
+            color: var(--accent);
+            text-align: center;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        .input-group {
+            margin-bottom: 10px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+            color: var(--text);
+            font-size: 11px;
+        }
+        iframe {
+            width: 100%;
+            height: 300px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-light);
+        }
+        .pais-card {
+            background: var(--surface2);
+            border-radius: var(--radius);
+            padding: 14px;
+            text-align: center;
+            line-height: 1.6;
+        }
+        .pais-card img {
+            border-radius: 8px;
+            margin-bottom: 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        .fuso-card {
+            background: var(--surface2);
+            border-radius: var(--radius);
+            padding: 14px;
+            text-align: center;
+        }
+        .fuso-relogio {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--accent);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .compass-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        .compass-container {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            background: #1a2540;
+            border-radius: 50%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(240, 185, 11, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 6px solid #2a3a5a;
+            overflow: hidden;
+        }
+        .compass-bg {
+            width: 90%;
+            height: 90%;
+            background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Compass_rose_en_08p.svg/1024px-Compass_rose_en_08p.svg.png');
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.7;
+            filter: invert(0.9) hue-rotate(30deg);
+        }
+        .needle {
+            position: absolute;
+            width: 16px;
+            height: 220px;
+            background: linear-gradient(to bottom, #d32f2f 50%, #6b7280 50%);
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+            z-index: 10;
+            transition: transform 0.2s ease-out;
+            filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.4));
+        }
+        .needle::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 14px;
+            height: 14px;
+            background: #f0b90b;
+            border-radius: 50%;
+            border: 2px solid #fff;
+        }
+        .info-panel {
+            background: var(--surface2);
+            padding: 15px 25px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            min-width: 180px;
+        }
+        .degree-display {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #d32f2f;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .direction-name {
+            font-size: 1rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+        #startBtn {
+            margin-top: 5px;
+            padding: 12px 25px;
+            background: #2e7d32;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+        .hidden {
+            display: none;
+        }
+
+        /* ==================== NOVOS ESTILOS: DICIONÁRIO AVANÇADO ==================== */
+        .dict-search-wrapper {
+            position: relative;
+            margin-bottom: 6px;
+        }
+        .dict-search-container {
+            display: flex;
+            background: #0d1425;
+            border-radius: 50px;
+            border: 2px solid #2a3a5a;
+            overflow: hidden;
+            transition: all var(--transition);
+        }
+        .dict-search-container:focus-within {
+            border-color: var(--dict-accent);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+        }
+        .dict-search-input {
+            flex: 1;
+            border: none !important;
+            padding: 14px 16px;
+            font-size: 13px;
+            background: transparent !important;
+            color: var(--text);
+            outline: none;
+            margin-bottom: 0 !important;
+            font-family: 'Inter', sans-serif !important;
+        }
+        .dict-search-input::placeholder {
+            color: #5a6a8a;
+            font-style: italic;
+        }
+        .dict-search-btn {
+            background: var(--dict-accent);
+            color: #fff;
+            border: none;
+            padding: 0 20px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 11px;
+            letter-spacing: 0.3px;
+            transition: all var(--transition);
+            white-space: nowrap;
+            font-family: 'Inter', sans-serif;
+        }
+        .dict-search-btn:active {
+            transform: scale(0.95);
+            background: #4f46e5;
+        }
+        .dict-suggestions-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-radius: var(--radius-sm);
+            margin-top: 6px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+            list-style: none;
+            max-height: 260px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+            border: 1px solid #2a3a5a;
+        }
+        .dict-suggestions-list.active {
+            display: block;
+            animation: fadeSlideDown 0.2s ease-out;
+        }
+        @keyframes fadeSlideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .dict-suggestions-list li {
+            padding: 11px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            transition: all 0.15s;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
+        }
+        .dict-suggestions-list li:hover {
+            background: var(--surface2);
+            padding-left: 22px;
+        }
+        .dict-suggestions-list li .sug-icon {
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .dict-suggestions-list li:last-child {
+            border-bottom: none;
+        }
+        .dict-result-card {
+            background: var(--surface2);
+            border-radius: var(--radius-sm);
+            padding: 18px 16px;
+            margin-top: 8px;
+            border-left: 4px solid var(--dict-accent);
+            animation: fadeIn 0.3s ease-out;
+        }
+        .dict-result-card.wikipedia-source {
+            border-left-color: #a855f7;
+            background: #1e1a3a;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .dict-result-card .dict-term {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .dict-result-card .dict-category-tag {
+            display: inline-block;
+            font-size: 9px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            background: rgba(99, 102, 241, 0.25);
+            color: #a5b4fc;
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+        .dict-result-card .dict-category-tag.wiki-tag {
+            background: rgba(168, 85, 247, 0.25);
+            color: #c4b5fd;
+        }
+        .dict-result-card .dict-definition {
+            font-size: 12px;
+            color: var(--text2);
+            line-height: 1.7;
+            margin-top: 6px;
+        }
+        .dict-result-card .dict-meta {
+            font-size: 9px;
+            color: #5a6a8a;
+            margin-top: 10px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .dict-result-card .dict-wiki-link {
+            display: inline-block;
+            margin-top: 8px;
+            color: #a78bfa;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 10px;
+            transition: color 0.2s;
+        }
+        .dict-result-card .dict-wiki-link:hover {
+            color: #c4b5fd;
+            text-decoration: underline;
+        }
+        .dict-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 20px;
+            color: var(--text2);
+            font-size: 11px;
+        }
+        .dict-spinner {
+            width: 22px;
+            height: 22px;
+            border: 3px solid #2a3a5a;
+            border-top-color: var(--dict-accent);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        .dict-empty-state {
+            text-align: center;
+            padding: 20px;
+            color: #5a6a8a;
+            font-size: 11px;
+        }
+        .dict-stats-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 8px;
+            font-size: 9px;
+            color: var(--text2);
+            opacity: 0.7;
+        }
+        .dict-stats-bar span {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        /* Chat CcC */
+        #chat.section {
+            padding: 0;
+            background: #dfe9f3;
+            border: none;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            display: none;
+            flex-direction: column;
+        }
+        #chat.section.active {
+            display: flex !important;
+            position: relative;
+            height: calc(100vh - 20px);
+            max-height: 800px;
+        }
+        .chat-header {
+            background: linear-gradient(135deg, var(--header-gradient-start), var(--header-gradient-end));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            flex-shrink: 0;
+        }
+        .top-icon {
+            font-size: 26px;
+            width: 36px;
+            text-align: center;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: white;
+        }
+        .group-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+        }
+        .group-logo {
+            margin-bottom: 4px;
+        }
+        .logo-circle {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #1976d2;
+            font-size: 20px;
+            font-weight: bold;
+            border: 3px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+        }
+        .group-info h2 {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+        .group-info p {
+            font-size: 11px;
+            opacity: 0.9;
+            letter-spacing: 1px;
+        }
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            background: #eef7fb;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .message {
+            display: flex;
+            margin-bottom: 4px;
+        }
+        .sent {
+            justify-content: flex-end;
+        }
+        .received {
+            justify-content: flex-start;
+        }
+        .bubble {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.4;
+            position: relative;
+            word-break: break-word;
+        }
+        .sent .bubble {
+            background: var(--sent-bg);
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+        .received .bubble {
+            background: var(--received-bg);
+            color: white;
+            border-bottom-left-radius: 6px;
+        }
+        .username {
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 4px;
+            opacity: 0.9;
+        }
+        .chat-image {
+            width: 160px;
+            border-radius: 12px;
+            margin-top: 6px;
+            cursor: pointer;
+        }
+        audio {
+            width: 200px;
+            margin-top: 6px;
+        }
+        .document {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px;
+            border-radius: 10px;
+            margin-top: 5px;
+        }
+        .document-icon {
+            font-size: 24px;
+        }
+        .input-area {
+            background: var(--input-bg);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 10px;
+            flex-shrink: 0;
+        }
+        .input-area input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 30px;
+            outline: none;
+            font-size: 14px;
+            background: white;
+            color: #333;
+            margin-bottom: 0;
+            font-family: 'Inter', sans-serif;
+        }
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            background: white;
+            color: #42a5f5;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .icon-btn:hover {
+            transform: scale(1.05);
+        }
+        .recording {
+            background: red !important;
+            color: white !important;
+        }
+        .chat-footer {
+            background: #1f2937;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            letter-spacing: 1px;
+            padding: 8px;
+            flex-shrink: 0;
+        }
+        .chat-area::-webkit-scrollbar {
+            width: 5px;
+        }
+        .chat-area::-webkit-scrollbar-thumb {
+            background: #42a5f5;
+            border-radius: 10px;
+        }
+        .msg-time {
+            font-size: 9px;
+            opacity: 0.7;
+            margin-top: 3px;
+            text-align: right;
+        }
+
+        /* Clima URNM-Meteo */
+        .selector-box-clima {
+            padding: 16px 14px;
+            background: var(--surface);
+            text-align: center;
+        }
+        .clima-header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 25px 16px;
+            text-align: center;
+        }
+        .current-temp {
+            font-size: 3.5rem;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        /* Estilos específicos para a Nova Calculadora de Escala */
+        .escala-mode-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: var(--surface2);
+            padding: 6px;
+            border-radius: 60px;
+        }
+        .escala-mode-btn {
+            flex: 1;
+            text-align: center;
+            background: transparent;
+            border: none;
+            padding: 10px 6px;
+            font-weight: 600;
+            font-size: 11px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: var(--text2);
+        }
+        .escala-mode-btn.active {
+            background: var(--accent);
+            color: #1a1a1a;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+        .escala-formulas-box {
+            background: var(--surface2);
+            border-radius: 16px;
+            padding: 10px 12px;
+            margin-bottom: 18px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            border-left: 3px solid var(--accent);
+        }
+        .escala-formula-line {
+            margin: 6px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: baseline;
+            color: var(--text);
+        }
+        .escala-formula-label {
+            font-weight: 700;
+            color: var(--accent);
+            min-width: 100px;
+            font-size: 0.7rem;
+        }
+        .escala-radio-group {
+            display: flex;
+            gap: 15px;
+            margin: 8px 0 0 0;
+        }
+        .escala-radio-group label {
+            font-size: 11px;
+            font-weight: normal;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .escala-helper {
+            font-size: 0.65rem;
+            color: var(--text2);
+            margin-top: 6px;
+            padding-left: 8px;
+        }
+
+        /* ========= ESTILOS DO NOVO CADERNO DE CAMPO (SUBSTITUI O DIÁRIO) ========= */
+        .notebook {
+            max-width: 100%;
+            width: 100%;
+            background: #fef9e8;
+            background-image: radial-gradient(circle at 10px 10px, rgba(0,0,0,0.02) 1px, transparent 1px);
+            background-size: 24px 24px;
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255,255,255,0.8);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+        .diary-header {
+            background: #2c5e2e;
+            background: linear-gradient(135deg, #1e3a1f, #2d6a2f);
+            padding: 1rem 1.5rem;
+            color: white;
+            border-bottom: 4px solid #f4b942;
+        }
+        .diary-header h2 {
+            font-size: 1.4rem;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+        .diary-header h2 small {
+            font-size: 0.7rem;
+            font-weight: normal;
+            background: #f4b94230;
+            padding: 4px 10px;
+            border-radius: 50px;
+        }
+        .diary-sub {
+            font-size: 0.8rem;
+            opacity: 0.85;
+            margin-top: 6px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 16px 20px;
+            background: #fdf7e0;
+            border-bottom: 1px solid #e6d5b3;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .search-box {
+            flex: 2;
+            min-width: 160px;
+            display: flex;
+            background: white;
+            border-radius: 60px;
+            border: 1px solid #d4c29e;
+            overflow: hidden;
+        }
+        .search-box input {
+            flex: 1;
+            padding: 8px 14px;
+            border: none;
+            outline: none;
+            font-size: 0.85rem;
+            background: transparent;
+            color: #2c2b26;
+            margin-bottom: 0;
+        }
+        .search-box button {
+            background: #2c5e2e;
+            border: none;
+            padding: 0 16px;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .search-box button:hover {
+            background: #1f4521;
+        }
+        .btn-add {
+            background: #f4b942;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-weight: bold;
+            color: #2c3a1f;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+        }
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 18px;
+            padding: 20px;
+        }
+        .note-card {
+            background: #fffcf0;
+            border-radius: 24px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.05);
+            border: 1px solid #efe2c6;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .note-header {
+            background: #f5ebd2;
+            padding: 12px 16px;
+            border-bottom: 1px dashed #dacfae;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .note-title {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #2a441f;
+        }
+        .note-date-badge {
+            font-size: 0.65rem;
+            background: #e2d8bf;
+            padding: 3px 8px;
+            border-radius: 40px;
+            color: #4b3a1e;
+        }
+        .note-location {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            background: #eef3e6;
+            margin: 8px 14px 0 14px;
+            padding: 5px 10px;
+            border-radius: 30px;
+            color: #2c5e2e;
+        }
+        .note-content {
+            padding: 14px 16px;
+            color: #2e2b23;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            min-height: 70px;
+            white-space: pre-wrap;
+            flex: 1;
+        }
+        .note-footer {
+            padding: 10px 16px 14px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            border-top: 1px solid #ede3ca;
+        }
+        .btn-edit, .btn-delete {
+            background: none;
+            border: none;
+            font-size: 0.75rem;
+            padding: 5px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .btn-edit { background: #e7e1cf; color: #2c5e2e; }
+        .btn-edit:hover { background: #cdc29f; }
+        .btn-delete { background: #fae6e2; color: #b13e3e; }
+        .btn-delete:hover { background: #f3cfc8; }
+        .diary-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1100;
+        }
+        .diary-modal .modal-card {
+            background: #fffcf0;
+            width: 90%;
+            max-width: 480px;
+            border-radius: 32px;
+            padding: 20px 24px;
+            box-shadow: 0 30px 40px rgba(0,0,0,0.3);
+        }
+        .modal-card h3 {
+            font-size: 1.4rem;
+            color: #1e3a1f;
+            margin-bottom: 16px;
+            border-left: 5px solid #f4b942;
+            padding-left: 14px;
+        }
+        .modal-card input, .modal-card textarea {
+            width: 100%;
+            margin: 10px 0;
+            padding: 10px 12px;
+            border: 1px solid #e2d2af;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            background: white;
+            color: #1f2a1a;
+            font-family: inherit;
+        }
+        .modal-card textarea { min-height: 100px; resize: vertical; }
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 18px;
+        }
+        .modal-buttons button {
+            padding: 7px 18px;
+            border-radius: 40px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-save { background: #2c5e2e; color: white; }
+        .btn-cancel { background: #ddd2b6; color: #2e2b23; }
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #9b8f70;
+            grid-column: 1 / -1;
+        }
+        .diary-footer {
+            text-align: center;
+            font-size: 0.65rem;
+            padding: 12px;
+            background: #f5ebd2;
+            color: #5c4e2e;
+            border-top: 1px solid #e6d5b3;
+        }
+
+        /* Estilos do modal Sobre Criador (adicional sem interferir) */
+        .creator-modal-content {
+            background: var(--surface);
+            border-radius: 28px;
+            padding: 20px 22px;
+            max-width: 420px;
+            width: 90%;
+            text-align: left;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .creator-modal-content h2 {
+            color: var(--accent);
+            font-size: 1.6rem;
+            margin-bottom: 8px;
+            border-left: 4px solid var(--accent);
+            padding-left: 12px;
+        }
+        .creator-bio {
+            background: var(--surface2);
+            padding: 14px;
+            border-radius: 22px;
+            margin: 14px 0;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+        .creator-info-item {
+            margin: 12px 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 6px;
+        }
+        .creator-label {
+            font-weight: 700;
+            color: var(--accent);
+            min-width: 80px;
+            font-size: 0.75rem;
+        }
+        .creator-value {
+            font-size: 0.85rem;
+            word-break: break-word;
+        }
+        .iban-highlight {
+            background: rgba(240, 185, 11, 0.2);
+            padding: 8px;
+            border-radius: 14px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            text-align: center;
+            margin: 8px 0;
+        }
+        .creator-support {
+            background: rgba(240, 185, 11, 0.08);
+            border-radius: 20px;
+            padding: 12px;
+            margin-top: 12px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="header">
+            <div class="header-icon">🧭</div>
+            <div><h1>URNM-GEO</h1><small style="font-size:9px;">É Geografia pura!</small></div>
+            <div class="user-badge" id="userBadge" onclick="showSection('login')">Entrar</div>
+            <div class="header-actions">
+                <div class="about-icon" id="aboutIconBtn" title="Sobre o criador"><i class="fas fa-info-circle"></i></div>
+                <div class="settings-icon" onclick="openSettings()"><i class="fas fa-cog"></i></div>
+            </div>
+        </div>
+
+        <!-- LOGIN -->
+        <div id="login" class="section active">
+            <h3>🔐 Acesso URNM</h3>
+            <div id="loginFormDiv">
+                <input type="tel" id="loginFone" placeholder="Telefone (ex: 923456789)">
+                <input type="text" id="loginNome" placeholder="Nome completo">
+                <button class="btn btn-primary" onclick="login()">Entrar</button>
+                <p style="margin-top:6px;font-size:10px;">Novo? <a href="#" onclick="toggleCadastro()" style="color:var(--accent);">Cadastre-se</a></p>
+            </div>
+            <div id="cadastroFormDiv" style="display:none;">
+                <input type="tel" id="cadFone" placeholder="Telefone">
+                <input type="text" id="cadNome" placeholder="Nome completo">
+                <input type="password" id="cadSenha" placeholder="Senha">
+                <button class="btn btn-primary" onclick="cadastrar()">Cadastrar</button>
+                <p><a href="#" onclick="toggleCadastro()" style="color:var(--accent);">← Voltar</a></p>
+            </div>
+            <button class="btn btn-outline" onclick="acessarVisitante()" style="margin-top:8px;">👤 Visitante</button>
+        </div>
+
+        <!-- MENU PRINCIPAL -->
+        <div id="menu" class="section">
+            <h3>Ferramentas geográficas</h3>
+            <div class="menu-grid">
+                <div class="menu-card" onclick="showSection('weather')"><div class="icon-circle" style="background:#3b82f6;">🌦️</div><div class="label">Clima Angola</div></div>
+                <div class="menu-card" onclick="showSection('compass')"><div class="icon-circle" style="background:#f0b90b;">🧭</div><div class="label">Bússola 32R</div></div>
+                <div class="menu-card" onclick="showSection('ai')"><div class="icon-circle" style="background:#8b5cf6;">🤖</div><div class="label">Geo IA</div></div>
+                <div class="menu-card" onclick="showSection('chat')"><div class="icon-circle" style="background:#10b981;">💬</div><div class="label">Chat CcC+</div></div>
+                <div class="menu-card" onclick="showSection('dictionary')"><div class="icon-circle" style="background:#6366f1;">📚</div><div class="label">Dicionário</div></div>
+                <div class="menu-card" onclick="showSection('curiosity')"><div class="icon-circle" style="background:#ef4444;">💡</div><div class="label">Curiosidades</div></div>
+                <div class="menu-card" onclick="showSection('quiz')"><div class="icon-circle" style="background:#f59e0b;">❓</div><div class="label">Quiz Mundial</div></div>
+                <div class="menu-card" onclick="showSection('calcMedia')"><div class="icon-circle" style="background:#14b8a6;">📊</div><div class="label">Temp. Média</div></div>
+                <div class="menu-card" onclick="showSection('gps')"><div class="icon-circle" style="background:#06b6d4;">📍</div><div class="label">GPS</div></div>
+                <div class="menu-card" onclick="showSection('diary')"><div class="icon-circle" style="background:#a855f7;">📝</div><div class="label">Caderno Campo</div></div>
+                <div class="menu-card" onclick="showSection('escala')"><div class="icon-circle" style="background:#ec4899;">📏</div><div class="label">Escala</div></div>
+                <div class="menu-card" onclick="showSection('conversor')"><div class="icon-circle" style="background:#f97316;">🔄</div><div class="label">Coordenadas</div></div>
+                <div class="menu-card" onclick="showSection('fusos')"><div class="icon-circle" style="background:#84cc16;">🕒</div><div class="label">Fusos</div></div>
+                <div class="menu-card" onclick="showSection('paises')"><div class="icon-circle" style="background:#06b6d4;">🌍</div><div class="label">Países</div></div>
+                <div class="menu-card" onclick="showSection('mapa')"><div class="icon-circle" style="background:#3b82f6;">🗺️</div><div class="label">Satélite</div></div>
+            </div>
+            <button class="btn btn-outline" onclick="logout()" style="margin-top:10px;">🚪 Sair</button>
+        </div>
+
+        <!-- 1. CLIMA URNM-METEO -->
+        <div id="weather" class="section" style="padding:0; background:transparent; border:none; box-shadow:none;">
+            <div style="background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border-light); overflow: hidden;">
+                <div class="selector-box-clima">
+                    <label style="font-size:0.8rem; color:var(--text2); display:block; margin-bottom:6px;">SELECIONE A PROVÍNCIA:</label>
+                    <select id="provincia-select" onchange="updateWeather()" style="width:100%; padding:10px; border-radius:10px; border:2px solid #2a3a5a; background:#0d1425; color:white; font-size:13px; font-family:'Inter',sans-serif; outline:none; cursor:pointer;">
+                        <option value="-8.83,13.23">Luanda</option>
+                        <option value="-12.57,13.40">Benguela</option>
+                        <option value="-12.77,15.73">Huambo</option>
+                        <option value="-14.91,13.49">Huíla (Lubango)</option>
+                        <option value="-9.54,16.34" selected>Malanje</option>
+                        <option value="-5.33,12.20">Cabinda</option>
+                        <option value="-7.61,15.05">Uíge</option>
+                        <option value="-11.20,13.84">Cuanza Sul (Sumbe)</option>
+                        <option value="-9.30,14.91">Cuanza Norte (N'dalatando)</option>
+                        <option value="-12.38,16.94">Bié (Kuito)</option>
+                        <option value="-11.78,19.91">Moxico (Luena)</option>
+                        <option value="-7.36,20.83">Lunda Norte (Dundo)</option>
+                        <option value="-9.66,20.39">Lunda Sul (Saurimo)</option>
+                        <option value="-15.19,12.15">Namibe</option>
+                        <option value="-17.06,15.73">Cunene (Ondjiva)</option>
+                        <option value="-14.65,17.68">Cuando Cubango (Menongue)</option>
+                        <option value="-6.27,14.24">Zaire (M'banza Congo)</option>
+                        <option value="-9.18,13.23">Bengo (Caxito)</option>
+                    </select>
+                </div>
+                <div class="clima-header">
+                    <h2 id="display-cidade" style="font-size:20px; margin-bottom:8px; color:#f0b90b;">Malanje</h2>
+                    <div class="current-temp" id="temp-atual">--°C</div>
+                    <p id="desc-atual" style="font-size:14px; opacity:0.9;">Carregando...</p>
+                </div>
+                <div style="padding:16px 14px; background:var(--surface);">
+                    <div style="font-weight:bold; text-transform:uppercase; font-size:0.75rem; color:var(--text2); margin-bottom:12px;">📍 Resumo de Hoje</div>
+                    <div class="data-row"><span>Humidade:</span> <strong id="humidade">--%</strong></div>
+                    <div class="data-row"><span>Vento:</span> <strong id="vento">-- km/h</strong></div>
+                    <div class="data-row"><span>Prob. de Chuva:</span> <strong id="chuva">--%</strong></div>
+                </div>
+                <div style="padding:16px 14px; background:var(--surface);">
+                    <div style="font-weight:bold; text-transform:uppercase; font-size:0.75rem; color:var(--text2); margin-bottom:12px;">🗓️ Previsão para Amanhã</div>
+                    <div style="background:var(--surface2); border-left:4px solid #e67e22; border-radius:12px; padding:12px;">
+                        <div class="data-row"><strong>Máxima</strong> <span id="max-amanha">--°C</span></div>
+                        <div class="data-row"><strong>Mínima</strong> <span id="min-amanha">--°C</span></div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="updateWeather()" style="border-radius:0; margin-top:0;">Sincronizar Agora 🔄</button>
+                <div style="font-size:0.65rem; text-align:center; padding:12px; color:var(--text2); background:var(--surface);">
+                    Dados em tempo real via Open-Meteo<br>
+                    Padronizado para normas INAMET Angola<br>
+                    <span id="last-sync"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. BÚSSOLA -->
+        <div id="compass" class="section"><h3>🧭 Bússola URNM-Geo</h3><div class="compass-wrapper"><div class="compass-container"><div class="compass-bg"></div><div class="needle" id="needle"></div></div><div class="info-panel"><div id="degText" class="degree-display">0°</div><div id="dirText" class="direction-name">Norte</div></div><button id="startBtn" class="btn">🔓 Ligar Bússola</button><p style="font-size:10px;color:var(--text2);text-align:center;">Toque em "Ligar" e permita o sensor de orientação</p></div></div>
+        <!-- 3. GEO IA -->
+        <div id="ai" class="section"><h3>🤖 Geo IA (Respostas inteligentes via Wikipédia)</h3><div id="aiChatArea" style="height:250px; background:var(--surface2); border-radius:var(--radius); padding:10px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-bottom:8px;"></div><div style="display:flex;gap:6px;"><input type="text" id="aiInput" placeholder="Ex: Qual a capital do Peru? Fale sobre o Saara..." style="flex:1;margin-bottom:0;"><button class="btn btn-primary" onclick="sendAiMessage()" style="width:auto;white-space:nowrap;">Perguntar</button></div></div>
+        <!-- 4. CHAT CcC -->
+        <div id="chat" class="section"><div class="chat-header"><button class="top-icon" onclick="showSection('menu')">←</button><div class="group-center"><div class="group-logo"><div class="logo-circle">CcC</div></div><div class="group-info"><h2>Colega conhece Colega</h2><p>Grupo de Conversa</p></div></div><button class="top-icon">⋮</button></div><div class="chat-area" id="chatArea"><div class="message received"><div class="bubble"><div class="username">CcC</div>Bem-vindos ao grupo! Partilhem conhecimento geográfico 🌍</div></div></div><div class="input-area"><input type="text" id="messageInput" placeholder="Digite uma mensagem..."><input type="file" id="imageInput" accept="image/*" hidden><button class="icon-btn" onclick="document.getElementById('imageInput').click()">🖼️</button><input type="file" id="documentInput" hidden><button class="icon-btn" onclick="document.getElementById('documentInput').click()">📄</button><button class="icon-btn" id="recordBtn">🎤</button><button class="icon-btn" onclick="sendMessage()">➤</button></div><div class="chat-footer">URNM-Geo</div></div>
+        <!-- 5. DICIONÁRIO GEOGRÁFICO AVANÇADO -->
+        <div id="dictionary" class="section"><h3>📚 Dicionário Técnico de Geografia +IA</h3><div class="dict-search-wrapper"><div class="dict-search-container"><input type="text" class="dict-search-input" id="dictSearchInput" placeholder="Busque um termo geográfico... ex: erosão, aquífero, chapada, bioma..." autocomplete="off"><button class="dict-search-btn" id="dictSearchBtn">🔍 Pesquisar</button></div><ul class="dict-suggestions-list" id="dictSuggestionsList"></ul></div><div class="dict-stats-bar"><span>📚 <strong id="dictTermCount">5.000+</strong> termos</span><span>🌐 Fallback: Wikipedia</span><span>⚡ Tempo real</span></div><div id="dictResultArea"><div class="dict-empty-state"><span style="font-size:40px;display:block;margin-bottom:8px;">📖</span><strong>Digite um termo geográfico para começar</strong><p style="margin-top:4px;">Ex: "moraina", "tundra", "bacia hidrográfica", "latossolo"...</p></div></div></div>
+        <!-- 6. CURIOSIDADES -->
+        <div id="curiosity" class="section"><h3>💡 Curiosidades Geográficas Impactantes</h3><div id="curiosityText" style="background:var(--surface2); padding:12px; border-radius:16px; margin-bottom:10px; font-size:12px; line-height:1.6;">Carregando...</div><button class="btn btn-primary" onclick="loadCuriosity()"><i class="fab fa-wikipedia-w"></i> Nova curiosidade</button><p id="curiositySource" style="font-size:10px; margin-top:6px;"></p></div>
+        <!-- 7. QUIZ -->
+        <div id="quiz" class="section"><h3>🌍 Quiz de Geografia Mundial</h3><div class="quiz-score" id="quizScore">Pontuação: 0</div><div id="quizQuestionArea"></div><div id="quizOptionsArea"></div><div id="quizFeedback"></div><button id="quizNextBtn" class="btn btn-primary" style="display:none; margin-top:10px;" onclick="nextQuestion()">Próxima</button><button class="btn btn-outline" onclick="resetQuiz()" style="margin-top:6px;">Reiniciar Quiz</button></div>
+        <!-- 8. TEMP MÉDIA -->
+        <div id="calcMedia" class="section"><h3>📊 Média de Temperaturas</h3><input type="text" id="temps" placeholder="Ex: 22,25,28,30"><button class="btn btn-primary" onclick="calcMediaTemps()">Calcular Média</button><div id="mediaResult" class="resultado-destaque"></div></div>
+        <!-- 9. GPS -->
+        <div id="gps" class="section"><h3>📍 Localização GPS</h3><button class="btn btn-primary" onclick="getGPS()">Obter Coordenadas</button><div id="gpsInfo" class="resultado-destaque"></div></div>
+        <!-- 10. CADERNO DE CAMPO -->
+        <div id="diary" class="section" style="padding:0; background:transparent;"><div class="notebook"><div class="diary-header"><h2>📘 Caderno de Campo Integral<small>bloco de anotações geográficas</small></h2><div class="diary-sub"><span>📍 Registre observações de campo</span><span>🗺️ Associe a lugares</span><span>✍️ Prática integral de geografia</span></div></div><div class="action-bar"><div class="search-box"><input type="text" id="diarySearchInput" placeholder="🔍 Buscar por título, local ou conteúdo..."><button id="diaryClearSearchBtn">Limpar</button></div><button class="btn-add" id="diaryOpenModalBtn">➕ Nova anotação de campo</button></div><div id="diaryNotesContainer" class="notes-grid"><div class="empty-state">🌿 Nenhuma anotação ainda. Clique em "Nova anotação" e comece seu caderno de campo integral.</div></div><div class="diary-footer">🧭 Anotações salvas localmente · Integrado ao URNM-GEO</div></div></div>
+        <!-- 11. ESCALA -->
+        <div id="escala" class="section"><h3>📏 Calculadora Cartográfica Avançada</h3><div class="escala-formulas-box"><div class="escala-formula-line"><span class="escala-formula-label">📐 Escala (E) :</span> <span style="font-family:monospace;">E = d / D</span></div><div class="escala-formula-line"><span class="escala-formula-label">📍 Distância Real (D) :</span> <span style="font-family:monospace;">D = d × E</span></div><div class="escala-formula-line"><span class="escala-formula-label">📏 Distância no Mapa (d) :</span> <span style="font-family:monospace;">d = D / E</span></div><div class="escala-helper">💡 A escala é adimensional: 1:25000 significa que 1 cm no mapa = 25000 cm reais.</div></div><div class="escala-mode-buttons" id="escalaModeContainer"><button data-escala-mode="escala" class="escala-mode-btn active">🔎 Descobrir ESCALA (E)</button><button data-escala-mode="distanciaReal" class="escala-mode-btn">📏 Descobrir DISTÂNCIA REAL (D)</button><button data-escala-mode="distanciaMapa" class="escala-mode-btn">🗺️ Descobrir DISTÂNCIA NO MAPA (d)</button></div><div id="escalaInputsArea"></div><button id="calcularEscalaBtn" class="btn btn-primary" style="margin: 10px 0 12px;">🧮 CALCULAR</button><div class="resultado-destaque" id="escalaResultArea"><div style="font-weight: normal; font-size: 0.75rem; opacity:0.7;">RESULTADO</div><div id="escalaResultValue" style="font-size:1.2rem; font-weight:800;">—</div><div id="escalaResultUnit" style="font-size:0.7rem;"></div></div><div id="escalaErrorMsg" style="margin-top: 6px; text-align:center;"></div></div>
+        <!-- 12. CONVERSOR -->
+        <div id="conversor" class="section"><h3>🔄 Converter Coordenadas (DMS ↔ Decimal)</h3><input type="text" id="latInput" placeholder="Latitude: 9°32'S ou -9.5333"><input type="text" id="lonInput" placeholder="Longitude: 16°20'E ou 16.3333"><button class="btn btn-primary" onclick="converterCoordenadas()">Converter</button><div id="resultadoConversor" class="resultado-destaque"></div></div>
+        <!-- 13. FUSOS -->
+        <div id="fusos" class="section"><h3>🕒 Fusos Horários Mundiais</h3><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"><button class="btn btn-sm" style="background:var(--surface2);" onclick="buscarFuso('Africa/Luanda')">Luanda</button><button class="btn btn-sm" style="background:var(--surface2);" onclick="buscarFuso('Europe/Lisbon')">Lisboa</button><button class="btn btn-sm" style="background:var(--surface2);" onclick="buscarFuso('America/Sao_Paulo')">São Paulo</button><button class="btn btn-sm" style="background:var(--surface2);" onclick="buscarFuso('Asia/Tokyo')">Tokyo</button><button class="btn btn-sm" style="background:var(--surface2);" onclick="buscarFuso('Europe/London')">Londres</button><button class="btn btn-sm" style="background:var(--surface2);" onclick="buscarFuso('America/New_York')">NYC</button></div><input type="text" id="cidadeFuso" placeholder="Ou digite uma cidade (ex: Moscovo)"><button class="btn btn-primary" onclick="buscarFusoPorCidade()">Ver Hora Local</button><div id="resultadoFuso" class="fuso-card" style="margin-top:8px;"><div class="fuso-relogio" id="fusoRelogio">--:--</div><p id="fusoInfo">Selecione uma cidade</p></div></div>
+        <!-- 14. PAÍSES -->
+        <div id="paises" class="section"><h3>🌍 Informações Completas de Países</h3><input type="text" id="paisNome" placeholder="Nome do país (ex: Angola, Brasil, Japão)"><button class="btn btn-primary" onclick="buscarPais()">Buscar Dados</button><div id="resultadoPais" class="pais-card" style="margin-top:8px;">Digite o nome de um país...</div></div>
+        <!-- 15. MAPA -->
+        <div id="mapa" class="section"><h3>🗺️ Mapa de Satélite Interativo</h3><div id="mapContainer" style="width:100%;height:350px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border-light);"><iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d31580000!2d14!3d-11!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1a51f24a1b1b1b1b%3A0x1b1b1b1b1b1b1b1b!2sAngola!5e1!3m2!1spt!2sao!4v1" width="100%" height="350" style="border:0;border-radius:var(--radius);" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div><p style="font-size:9px;margin-top:4px;">🌍 Centralizado em Angola. Navegue livremente pelo mundo.</p></div>
+        <footer>URNM - Ensino da Geografia • Marcelino Paulo Miguel</footer>
+    </div>
+
+    <!-- MODAL CONFIGURAÇÕES -->
+    <div id="settingsModal" class="modal"><div class="modal-content"><h3>⚙️ Personalização</h3><div class="theme-option"><div class="theme-btn" onclick="setTheme('dark')">🌙 Escuro</div><div class="theme-btn" onclick="setTheme('light')">☀️ Claro</div><div class="theme-btn" onclick="setTheme('forest')">🌲 Floresta</div></div><button class="btn btn-outline" onclick="closeSettings()">Fechar</button></div></div>
+    <!-- MODAL CRIADOR -->
+    <div id="creatorModal" class="modal"><div class="creator-modal-content"><h2><i class="fas fa-user-graduate"></i> Marcelino Paulo Miguel</h2><div class="creator-bio">Natural de Negage, Uíge, estudante do 1º ano de Ensino da Geografia na Universidade Rainha Njinga a Mbande (URNM). Com formação pelo Magistério Primário de Calandula, criador do URNM-Geo, ferramenta essencial para o suporte didático de professores e geógrafos, unindo rigor científico e inovação tecnológica.</div><div class="creator-info-item"><span class="creator-label"><i class="fas fa-calendar-alt"></i> Nasc.</span><span class="creator-value">09 de Junho de 2005</span></div><div class="creator-info-item"><span class="creator-label"><i class="fas fa-map-marker-alt"></i> Naturalidade</span><span class="creator-value">Negage, Angola 🇦🇴</span></div><div class="creator-info-item"><span class="creator-label"><i class="fas fa-phone-alt"></i> Contacto</span><span class="creator-value">+244 941 972 067</span></div><div class="creator-support"><i class="fas fa-hand-holding-heart"></i> Apoie este projeto<br><div class="iban-highlight">0055 0000 7672 7407 1016 9</div><small>Contribuição voluntária para sofisticar a ferramenta geográfica.</small><br><a href="tel:941972067" class="btn-contact" style="display:inline-block; margin-top:8px; background:var(--accent); color:#1a1a1a; padding:6px 16px; border-radius:60px; text-decoration:none; font-weight:bold;">📞 Contactar</a></div><button class="btn btn-outline" style="margin-top:15px;" onclick="closeCreatorModal()">Fechar</button></div></div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ========== CÓDIGO COMPLETO (MANTIDO) ==========
+        let currentUser = JSON.parse(localStorage.getItem('urnm_user')) || null;
+        let chatCcCMessages = JSON.parse(localStorage.getItem('urnm_ccc_msgs')) || [];
+        let mediaRecorderAudio, audioChunks = [], isRecording = false;
+        function toast(msg) { let t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2000); }
+        function updateUI() { let badge = document.getElementById('userBadge'); if (currentUser) badge.textContent = currentUser.nome.split(' ')[0]; else badge.textContent = 'Entrar'; }
+        function toggleCadastro() { document.getElementById('loginFormDiv').style.display = document.getElementById('loginFormDiv').style.display === 'none' ? 'block' : 'none'; document.getElementById('cadastroFormDiv').style.display = document.getElementById('cadastroFormDiv').style.display === 'none' ? 'block' : 'none'; }
+        function login() { let fone = document.getElementById('loginFone').value.trim(), nome = document.getElementById('loginNome').value.trim(); if (!fone || !nome) { toast('Preencha telefone/nome'); return; } let users = JSON.parse(localStorage.getItem('urnm_users') || '[]'); let user = users.find(u => u.fone === fone && u.nome.toLowerCase() === nome.toLowerCase()); if (user) { currentUser = user; localStorage.setItem('urnm_user', JSON.stringify(user)); toast(`Bem-vindo ${user.nome}`); showSection('menu'); } else toast('Conta não encontrada'); }
+        function cadastrar() { let fone = document.getElementById('cadFone').value.trim(), nome = document.getElementById('cadNome').value.trim(); if (!fone || !nome) { toast('Preencha'); return; } let users = JSON.parse(localStorage.getItem('urnm_users') || '[]'); if (users.find(u => u.fone === fone)) { toast('Telefone já existe'); return; } let newUser = { fone, nome }; users.push(newUser); localStorage.setItem('urnm_users', JSON.stringify(users)); currentUser = newUser; localStorage.setItem('urnm_user', JSON.stringify(newUser)); toast('Cadastrado!'); showSection('menu'); }
+        function acessarVisitante() { currentUser = { fone: 'visitante', nome: 'Visitante' }; localStorage.setItem('urnm_user', JSON.stringify(currentUser)); toast('Modo visitante'); showSection('menu'); }
+        function logout() { currentUser = null; localStorage.removeItem('urnm_user'); toast('Desconectado'); showSection('login'); }
+        function showSection(id) { document.querySelectorAll('.section').forEach(s => s.classList.remove('active')); let sec = document.getElementById(id); if (sec) sec.classList.add('active'); window.scrollTo({ top: 0 }); if (id === 'weather') updateWeather(); if (id === 'compass') initCompass(); if (id === 'curiosity') loadCuriosity(); if (id === 'quiz') resetQuiz(); if (id === 'dictionary') initDictionary(); if (id === 'diary') { if (typeof loadDiaryNotes === 'function') loadDiaryNotes(); } if (id === 'escala') renderEscalaInputs(); updateUI(); }
+        async function updateWeather() { const select = document.getElementById('provincia-select'); if (!select) return; const coords = select.value.split(','); const nomeCidade = select.options[select.selectedIndex].text; document.getElementById('display-cidade').innerText = nomeCidade; document.getElementById('desc-atual').innerText = "Atualizando..."; try { const url = `https://api.open-meteo.com/v1/forecast?latitude=${coords[0]}&longitude=${coords[1]}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Africa%2FLuanda`; const response = await fetch(url); const data = await response.json(); document.getElementById('temp-atual').innerText = Math.round(data.current.temperature_2m) + "°C"; document.getElementById('humidade').innerText = data.current.relative_humidity_2m + "%"; document.getElementById('vento').innerText = data.current.wind_speed_10m; document.getElementById('chuva').innerText = data.daily.precipitation_probability_max[0] + "%"; document.getElementById('desc-atual').innerText = translateCode(data.current.weather_code); document.getElementById('max-amanha').innerText = Math.round(data.daily.temperature_2m_max[1]) + "°C"; document.getElementById('min-amanha').innerText = Math.round(data.daily.temperature_2m_min[1]) + "°C"; document.getElementById('last-sync').innerText = "Última atualização: " + new Date().toLocaleTimeString(); } catch (e) { document.getElementById('desc-atual').innerText = "Erro na conexão"; } }
+        function translateCode(code) { const map = { 0: "Céu Limpo ☀️", 1: "Sol e Nuvens ⛅", 2: "Parcialmente Nublado ☁️", 3: "Nublado ☁️", 45: "Nevoeiro 🌫️", 51: "Chuviscos 🌦️", 61: "Chuva 🌧️", 80: "Aguaceiros ⛈️", 95: "Trovoada ⚡" }; return map[code] || "Tempo Variável"; }
+        const needle = document.getElementById('needle'); const degText = document.getElementById('degText'); const dirText = document.getElementById('dirText'); const startBtn = document.getElementById('startBtn'); let compassActive = false;
+        function updateCompass(heading) { if (heading !== null && heading !== undefined) { const rounded = Math.round(heading); needle.style.transform = `rotate(${rounded}deg)`; degText.textContent = `${rounded}°`; dirText.textContent = getDirectionName(rounded); } }
+        function getDirectionName(deg) { if (deg >= 337.5 || deg < 22.5) return "Norte"; if (deg >= 22.5 && deg < 67.5) return "Nordeste"; if (deg >= 67.5 && deg < 112.5) return "Leste"; if (deg >= 112.5 && deg < 157.5) return "Sudeste"; if (deg >= 157.5 && deg < 202.5) return "Sul"; if (deg >= 202.5 && deg < 247.5) return "Sudoeste"; if (deg >= 247.5 && deg < 292.5) return "Oeste"; if (deg >= 292.5 && deg < 337.5) return "Noroeste"; return "Norte"; }
+        async function activateSensor() { if (typeof DeviceOrientationEvent !== 'undefined') { if (typeof DeviceOrientationEvent.requestPermission === 'function') { try { const response = await DeviceOrientationEvent.requestPermission(); if (response === 'granted') { window.addEventListener('deviceorientation', (e) => { updateCompass(e.webkitCompassHeading || e.alpha); }); startBtn.classList.add('hidden'); compassActive = true; } } catch (e) { console.error(e); } } else { window.addEventListener('deviceorientationabsolute', (e) => { updateCompass(e.alpha); }); window.addEventListener('deviceorientation', (e) => { if (!compassActive) updateCompass(e.webkitCompassHeading || e.alpha); }); startBtn.classList.add('hidden'); compassActive = true; } } else { toast("Sensor não suportado neste dispositivo."); } }
+        function initCompass() { if (!compassActive) { startBtn.classList.remove('hidden'); if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') { activateSensor(); } } }
+        if(startBtn) startBtn.addEventListener('click', activateSensor);
+        async function sendAiMessage() { let inp = document.getElementById('aiInput'); let q = inp.value.trim(); if (!q) return; let area = document.getElementById('aiChatArea'); area.innerHTML += `<div style="display:flex;justify-content:flex-end;"><div style="background:#075e54;color:white;padding:8px 12px;border-radius:18px;max-width:80%;font-size:12px;"><strong>🧑 Você:</strong> ${q}</div></div>`; inp.value = ''; area.scrollTop = area.scrollHeight; let typingId = 'typing-' + Date.now(); area.innerHTML += `<div id="${typingId}" style="display:flex;"><div style="background:#2a3a5a;color:white;padding:8px 12px;border-radius:18px;max-width:80%;font-size:12px;font-style:italic;">🤖 Geo IA pesquisando...</div></div>`; area.scrollTop = area.scrollHeight; try { let searchRes = await fetch(`https://pt.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q)}`); let data = await searchRes.json(); let resposta = ''; if (data.extract && data.title && data.extract.length > 50) { resposta = `<strong>📖 ${data.title}</strong>: ${data.extract.substring(0,600)}...<br><small style="color:var(--accent);">Fonte: Wikipédia ✅</small>`; } else { let searchList = await fetch(`https://pt.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&format=json&origin=*`); let listData = await searchList.json(); if (listData.query && listData.query.search.length > 0) { let topTitle = listData.query.search[0].title; let topRes = await fetch(`https://pt.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topTitle)}`); let topData = await topRes.json(); resposta = `<strong>📖 ${topData.title}</strong>: ${topData.extract.substring(0,600)}...<br><small style="color:var(--accent);">Fonte: Wikipédia ✅</small>`; } else throw new Error(); } document.getElementById(typingId).innerHTML = `<div style="background:#2a3a5a;color:white;padding:8px 12px;border-radius:18px;max-width:80%;font-size:12px;">🤖 ${resposta}</div>`; } catch (e) { document.getElementById(typingId).innerHTML = `<div style="background:#2a3a5a;color:white;padding:8px 12px;border-radius:18px;max-width:80%;font-size:12px;">🤖 <strong>Geo IA:</strong> Não encontrei informações verificáveis sobre "${q}". Tente reformular.</div>`; } area.scrollTop = area.scrollHeight; }
+        function renderChatCcC() { let container = document.getElementById('chatArea'); if (!container) return; container.innerHTML = `<div class="message received"><div class="bubble"><div class="username">CcC</div>Bem-vindos ao grupo! Partilhem conhecimento geográfico 🌍</div></div>`; chatCcCMessages.forEach(msg => { let isSent = msg.user === (currentUser?.nome || 'Você'); let div = document.createElement('div'); div.className = `message ${isSent ? 'sent' : 'received'}`; let bubble = document.createElement('div'); bubble.className = 'bubble'; let header = `<div class="username">${msg.user}</div>`; if (msg.type === 'text') bubble.innerHTML = header + msg.content + `<div class="msg-time">${msg.time}</div>`; else if (msg.type === 'image') bubble.innerHTML = header + `<img src="${msg.content}" class="chat-image" onclick="window.open('${msg.content}')">` + `<div class="msg-time">${msg.time}</div>`; else if (msg.type === 'audio') bubble.innerHTML = header + '🎤 Mensagem de voz<br>' + `<audio controls src="${msg.content}"></audio>` + `<div class="msg-time">${msg.time}</div>`; else if (msg.type === 'document') bubble.innerHTML = header + `<div class="document"><div class="document-icon">📄</div><div><strong>${msg.fileName}</strong><br>${msg.fileSize} KB</div></div>` + `<div class="msg-time">${msg.time}</div>`; div.appendChild(bubble); container.appendChild(div); }); container.scrollTop = container.scrollHeight; }
+        function addCcCMessage(type, content, extra = {}) { if (!currentUser) { toast('Faça login para enviar mensagens'); return; } let msg = { user: currentUser.nome, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), type, content }; if (type === 'document') { msg.fileName = extra.fileName; msg.fileSize = extra.fileSize; } chatCcCMessages.push(msg); if (chatCcCMessages.length > 100) chatCcCMessages.shift(); localStorage.setItem('urnm_ccc_msgs', JSON.stringify(chatCcCMessages)); renderChatCcC(); }
+        function sendMessage() { let input = document.getElementById('messageInput'); let text = input.value.trim(); if (text === '') return; addCcCMessage('text', text); input.value = ''; }
+        document.getElementById('messageInput')?.addEventListener('keypress', function(e) { if (e.key === 'Enter') sendMessage(); });
+        document.getElementById('imageInput')?.addEventListener('change', function() { let file = this.files[0]; if (!file) return; let reader = new FileReader(); reader.onload = function(e) { addCcCMessage('image', e.target.result); }; reader.readAsDataURL(file); });
+        document.getElementById('documentInput')?.addEventListener('change', function() { let file = this.files[0]; if (!file) return; addCcCMessage('document', file.name, { fileName: file.name, fileSize: (file.size / 1024).toFixed(1) }); });
+        const recordBtn = document.getElementById('recordBtn'); if(recordBtn){ recordBtn.addEventListener('click', async () => { if (!isRecording) { let stream = await navigator.mediaDevices.getUserMedia({ audio: true }); mediaRecorderAudio = new MediaRecorder(stream); audioChunks = []; mediaRecorderAudio.start(); isRecording = true; recordBtn.classList.add('recording'); recordBtn.innerHTML = '⏹'; mediaRecorderAudio.addEventListener('dataavailable', event => { audioChunks.push(event.data); }); mediaRecorderAudio.addEventListener('stop', () => { let audioBlob = new Blob(audioChunks); let audioUrl = URL.createObjectURL(audioBlob); addCcCMessage('audio', audioUrl); stream.getTracks().forEach(t => t.stop()); }); toast('Gravando áudio...'); } else { mediaRecorderAudio.stop(); isRecording = false; recordBtn.classList.remove('recording'); recordBtn.innerHTML = '🎤'; toast('Áudio enviado'); } }); }
+        const curiosidadesImpactantes = [ "🌍 O Deserto do Saara já foi um oceano...", "🏔️ O Monte Everest cresce cerca de 4 mm por ano...", "🌊 O Oceano Pacífico é tão grande...", "🇦🇴 Angola é o segundo maior produtor de petróleo...", "🗺️ A Rússia tem 11 fusos horários...", "❄️ A Antártida é o maior deserto do mundo...", "🏝️ A Indonésia é composta por mais de 17.000 ilhas...", "🌡️ A temperatura mais alta já registrada...", "💎 O rio Cuanza, em Angola...", "🌳 A Amazônia produz 20% do oxigênio...", "🏛️ O Vaticano é o menor país do mundo...", "🦒 O Lago Niassa (Malawi) abriga mais espécies de peixes..." ];
+        async function loadCuriosity() { let div = document.getElementById('curiosityText'); let srcP = document.getElementById('curiositySource'); div.innerHTML = '🔍 Buscando curiosidade impactante...'; if (Math.random() < 0.7) { let c = curiosidadesImpactantes[Math.floor(Math.random() * curiosidadesImpactantes.length)]; div.innerHTML = `<strong>💡 Sabia?</strong><br>${c}`; srcP.innerHTML = '📖 Curadoria URNM-GEO'; return; } try { let res = await fetch('https://pt.wikipedia.org/api/rest_v1/page/random/summary'); let data = await res.json(); if (data.extract && data.title && data.extract.length > 80) { div.innerHTML = `<strong>💡 ${data.title}</strong><br>${data.extract.substring(0,500)}...`; srcP.innerHTML = `📖 Fonte: <a href="https://pt.wikipedia.org/wiki/${encodeURIComponent(data.title)}" target="_blank" style="color:var(--accent);">Wikipédia</a>`; } else throw new Error(); } catch (e) { let c = curiosidadesImpactantes[Math.floor(Math.random() * curiosidadesImpactantes.length)]; div.innerHTML = `<strong>💡 Sabia?</strong><br>${c}`; srcP.innerHTML = '📖 Curadoria URNM-GEO'; } }
+        const perguntasQuiz = [ { q: "Qual o maior deserto do mundo?", o: ["Saara", "Antártida", "Gobi", "Kalahari"], a: 1 }, { q: "País com maior extensão territorial?", o: ["China", "EUA", "Rússia", "Canadá"], a: 2 }, { q: "Rio mais extenso do mundo?", o: ["Nilo", "Amazonas", "Yangtzé", "Mississipi"], a: 1 }, { q: "Montanha mais alta da África?", o: ["Monte Quilimanjaro", "Monte Quênia", "Ruwenzori", "Monte Camarões"], a: 0 }, { q: "Capital da Austrália?", o: ["Sydney", "Melbourne", "Camberra", "Perth"], a: 2 }, { q: "Lago mais profundo do mundo?", o: ["Tanganica", "Baikal", "Vitória", "Superior"], a: 1 }, { q: "Cidade mais populosa do mundo?", o: ["Tóquio", "Délhi", "Xangai", "São Paulo"], a: 1 }, { q: "Estreito que separa África e Europa?", o: ["Gibraltar", "Bósforo", "Magalhães", "Dover"], a: 0 }, { q: "Monte Everest está em qual cordilheira?", o: ["Andes", "Himalaia", "Alpes", "Rochosas"], a: 1 }, { q: "Lago Titicaca fica entre quais países?", o: ["Brasil e Argentina", "Peru e Bolívia", "Chile e Argentina", "Equador e Colômbia"], a: 1 } ];
+        let currentQuizQuestions = [], currentQuestionIndex = 0, quizScore = 0, quizAnswered = false;
+        function resetQuiz() { currentQuizQuestions = [...perguntasQuiz].sort(() => Math.random() - 0.5).slice(0, 8); currentQuestionIndex = 0; quizScore = 0; quizAnswered = false; document.getElementById('quizScore').innerHTML = 'Pontuação: 0'; showQuizQuestion(); }
+        function showQuizQuestion() { if (currentQuestionIndex >= currentQuizQuestions.length) { document.getElementById('quizQuestionArea').innerHTML = `<h3>✨ Fim do Quiz! ✨</h3><p>Pontuação final: ${quizScore}/${currentQuizQuestions.length}</p>`; document.getElementById('quizOptionsArea').innerHTML = ''; document.getElementById('quizNextBtn').style.display = 'none'; document.getElementById('quizFeedback').innerHTML = ''; return; } let q = currentQuizQuestions[currentQuestionIndex]; document.getElementById('quizQuestionArea').innerHTML = `<strong>${currentQuestionIndex+1}. ${q.q}</strong>`; let optsDiv = document.getElementById('quizOptionsArea'); optsDiv.innerHTML = ''; q.o.forEach((opt, idx) => { let btn = document.createElement('div'); btn.className = 'quiz-option'; btn.innerHTML = opt; btn.onclick = () => { if (!quizAnswered) answerQuiz(idx); }; optsDiv.appendChild(btn); }); document.getElementById('quizFeedback').innerHTML = ''; document.getElementById('quizNextBtn').style.display = 'none'; quizAnswered = false; }
+        function answerQuiz(selected) { if (quizAnswered) return; let q = currentQuizQuestions[currentQuestionIndex]; let isCorrect = (selected === q.a); if (isCorrect) { quizScore++; document.getElementById('quizScore').innerHTML = `Pontuação: ${quizScore}`; } document.getElementById('quizFeedback').innerHTML = isCorrect ? '✅ Correto!' : `❌ Errado! Resposta: ${q.o[q.a]}`; quizAnswered = true; document.getElementById('quizNextBtn').style.display = 'block'; document.querySelectorAll('.quiz-option').forEach((opt, idx) => { opt.style.pointerEvents = 'none'; if (idx === q.a) opt.style.background = '#2a7a3a'; else if (idx === selected && !isCorrect) opt.style.background = '#b91c1c'; }); }
+        function nextQuestion() { currentQuestionIndex++; showQuizQuestion(); }
+        function calcMediaTemps() { let arr = document.getElementById('temps').value.split(',').map(Number); if (arr.length === 0 || arr.some(isNaN)) { document.getElementById('mediaResult').innerHTML = '⚠️ Insira valores válidos separados por vírgula.'; return; } let media = arr.reduce((a, b) => a + b, 0) / arr.length; document.getElementById('mediaResult').innerHTML = `🌡️ Média: ${media.toFixed(1)}°C`; }
+        function getGPS() { if (navigator.geolocation) { navigator.geolocation.getCurrentPosition(p => document.getElementById('gpsInfo').innerHTML = `📍 Lat: ${p.coords.latitude.toFixed(5)}<br>📍 Lon: ${p.coords.longitude.toFixed(5)}`, () => document.getElementById('gpsInfo').innerHTML = 'Permissão negada.'); } else document.getElementById('gpsInfo').innerHTML = 'Não suportado'; }
+        // Diário caderno de campo
+        let diaryNotes = []; let diaryEditId = null; const diaryStorageKey = 'cadernoCampoGeo';
+        function saveDiaryToStorage() { localStorage.setItem(diaryStorageKey, JSON.stringify(diaryNotes)); }
+        function loadDiaryNotes() { const stored = localStorage.getItem(diaryStorageKey); if (stored) { try { diaryNotes = JSON.parse(stored); } catch(e) { diaryNotes = []; } } else { diaryNotes = [ { id: Date.now() + 1, title: "Nascente do Rio Verde", location: "Serra do Mar, SP - 23°27'S 45°10'W", content: "A nascente apresenta boa vazão, mata ciliar preservada...", date: new Date().toLocaleDateString('pt-BR') }, { id: Date.now() + 2, title: "Erosão acelerada na encosta", location: "Morro da Palha, MG", content: "Processo de voçoroca avançando 3m/ano...", date: new Date().toLocaleDateString('pt-BR') } ]; saveDiaryToStorage(); } renderDiaryNotes(); }
+        function renderDiaryNotes() { const container = document.getElementById('diaryNotesContainer'); if (!container) return; const searchTerm = document.getElementById('diarySearchInput')?.value.trim().toLowerCase() || ''; let filtered = diaryNotes; if (searchTerm) { filtered = diaryNotes.filter(n => n.title.toLowerCase().includes(searchTerm) || (n.location && n.location.toLowerCase().includes(searchTerm)) || n.content.toLowerCase().includes(searchTerm)); } if (filtered.length === 0) { container.innerHTML = `<div class="empty-state">🌱 Nenhuma anotação encontrada. ${searchTerm ? 'Tente outra palavra ou limpe a busca.' : 'Crie seu primeiro registro de campo!'}</div>`; return; } container.innerHTML = filtered.map(note => `<div class="note-card" data-id="${note.id}"><div class="note-header"><span class="note-title">${escapeHtmlDiary(note.title)}</span><span class="note-date-badge">📅 ${note.date || 'sem data'}</span></div>${note.location ? `<div class="note-location">📍 ${escapeHtmlDiary(note.location)}</div>` : ''}<div class="note-content">${escapeHtmlDiary(note.content.length > 200 ? note.content.substring(0,200)+'…' : note.content)}</div><div class="note-footer"><button class="btn-edit" data-id="${note.id}">✏️ Editar</button><button class="btn-delete" data-id="${note.id}">🗑️ Excluir</button></div></div>`).join(''); document.querySelectorAll('#diaryNotesContainer .btn-edit').forEach(btn => { btn.addEventListener('click', (e) => { const id = parseInt(btn.getAttribute('data-id')); openDiaryEditModal(id); }); }); document.querySelectorAll('#diaryNotesContainer .btn-delete').forEach(btn => { btn.addEventListener('click', (e) => { const id = parseInt(btn.getAttribute('data-id')); if (confirm('Remover esta anotação do caderno de campo?')) { diaryNotes = diaryNotes.filter(n => n.id !== id); saveDiaryToStorage(); renderDiaryNotes(); toast('Anotação removida'); } }); }); }
+        function escapeHtmlDiary(str) { if (!str) return ''; return str.replace(/[&<>]/g, function(m) { if (m==='&') return '&amp;'; if (m==='<') return '&lt;'; if (m==='>') return '&gt;'; return m; }); }
+        function openDiaryEditModal(id) { const note = diaryNotes.find(n => n.id === id); if (!note) return; diaryEditId = id; document.getElementById('diaryModalTitle').innerText = '✏️ Editar anotação de campo'; document.getElementById('diaryNoteTitle').value = note.title; document.getElementById('diaryNoteLocation').value = note.location || ''; document.getElementById('diaryNoteContent').value = note.content; document.getElementById('diaryModal').style.display = 'flex'; }
+        function openDiaryCreateModal() { diaryEditId = null; document.getElementById('diaryModalTitle').innerText = '📔 Nova anotação no caderno de campo'; document.getElementById('diaryNoteTitle').value = ''; document.getElementById('diaryNoteLocation').value = ''; document.getElementById('diaryNoteContent').value = ''; document.getElementById('diaryModal').style.display = 'flex'; }
+        function saveDiaryNote() { const title = document.getElementById('diaryNoteTitle').value.trim(); if (!title) { toast('Insira um título'); return; } const location = document.getElementById('diaryNoteLocation').value.trim(); const content = document.getElementById('diaryNoteContent').value.trim() || '(sem conteúdo)'; const currentDate = new Date().toLocaleDateString('pt-BR'); if (diaryEditId !== null) { const index = diaryNotes.findIndex(n => n.id === diaryEditId); if (index !== -1) { diaryNotes[index] = { ...diaryNotes[index], title, location, content }; } } else { diaryNotes.unshift({ id: Date.now(), title, location, content, date: currentDate }); } saveDiaryToStorage(); closeDiaryModal(); renderDiaryNotes(); toast(diaryEditId ? 'Anotação atualizada' : 'Nova anotação salva'); }
+        function closeDiaryModal() { document.getElementById('diaryModal').style.display = 'none'; diaryEditId = null; }
+        // Escala
+        let escalaCurrentMode = "escala";
+        function parseScaleValue(rawValue) { if (!rawValue) return null; let str = String(rawValue).trim().replace(',', '.'); str = str.replace(/\s/g, ''); if (str.includes(":") || str.includes("/")) { let parts = str.includes(":") ? str.split(":") : str.split("/"); if (parts.length === 2) { let denominador = parseFloat(parts[1].trim()); if (isNaN(denominador) || denominador <= 0) return null; return denominador; } return null; } else { let val = parseFloat(str); if (isNaN(val) || val <= 0) return null; return val; } }
+        function formatScale(denominator) { if (!denominator || denominator <= 0) return "Inválido"; if (Math.abs(denominator - 1) < 0.000001) return "1 : 1"; let intDen = Math.round(denominator); if (Math.abs(intDen - denominator) < 0.0001) denominator = intDen; else denominator = denominator.toFixed(2); return `1 : ${denominator}`; }
+        function renderEscalaInputs() { let container = document.getElementById('escalaInputsArea'); if (!container) return; if (escalaCurrentMode === "escala") { container.innerHTML = `<div class="input-group"><label>📐 Distância no MAPA (d) <i>(cm)</i></label><input type="number" step="any" id="esc_d_cm" placeholder="Ex: 12,5" value="8"><div class="escala-helper">Medida no papel/mapa em centímetros.</div></div><div class="input-group"><label>📍 Distância REAL (D)</label><div class="escala-radio-group" id="escUnitRadioGroup"><label><input type="radio" name="escRealUnit" value="m" checked> Metros (m)</label><label><input type="radio" name="escRealUnit" value="km"> Quilómetros (km)</label></div><input type="number" step="any" id="esc_real_val" placeholder="Ex: 4,2" value="2"><div class="escala-helper">Distância real no terreno.</div></div><input type="hidden" id="esc_real_unit" value="m">`; const radios = document.querySelectorAll('input[name="escRealUnit"]'); const hiddenUnit = document.getElementById('esc_real_unit'); if (radios.length && hiddenUnit) { radios.forEach(r => r.addEventListener('change', (e) => { if (e.target.checked) hiddenUnit.value = e.target.value; })); } } else if (escalaCurrentMode === "distanciaReal") { container.innerHTML = `<div class="input-group"><label>🗺️ Distância no MAPA (d) <i>(cm)</i></label><input type="number" step="any" id="esc_d_mapa" placeholder="Ex: 15 cm" value="10"><div class="escala-helper">Medida no mapa em centímetros.</div></div><div class="input-group"><label>📏 Escala (E) <i>(ex: 25000 ou 1:50000)</i></label><input type="text" id="esc_escala_den" placeholder="25000 ou 1:25000" value="50000"><div class="escala-helper">Digite o denominador (ex: 50000 para 1:50000).</div></div>`; } else if (escalaCurrentMode === "distanciaMapa") { container.innerHTML = `<div class="input-group"><label>📍 Distância REAL (D)</label><div class="escala-radio-group" id="escMapaUnitGroup"><label><input type="radio" name="escMapaUnit" value="m" checked> Metros (m)</label><label><input type="radio" name="escMapaUnit" value="km"> Quilómetros (km)</label></div><input type="number" step="any" id="esc_dist_real_mapa" placeholder="Ex: 5" value="5"><div class="escala-helper">Distância real no terreno.</div></div><div class="input-group"><label>📏 Escala (E) <i>(ex: 1:50000)</i></label><input type="text" id="esc_escala_mapa" placeholder="25000 ou 1:50000" value="50000"><div class="escala-helper">Denominador da escala.</div></div><input type="hidden" id="esc_map_real_unit" value="m">`; const radiosMapa = document.querySelectorAll('input[name="escMapaUnit"]'); const hiddenMapa = document.getElementById('esc_map_real_unit'); if (radiosMapa.length && hiddenMapa) { radiosMapa.forEach(r => r.addEventListener('change', (e) => { if (e.target.checked) hiddenMapa.value = e.target.value; })); } } }
+        function performEscalaCalculation() { document.getElementById('escalaErrorMsg').innerHTML = ''; const resultDiv = document.getElementById('escalaResultValue'); const unitDiv = document.getElementById('escalaResultUnit'); if (escalaCurrentMode === "escala") { let dCm = parseFloat(document.getElementById('esc_d_cm')?.value.trim().replace(',', '.')); let realVal = parseFloat(document.getElementById('esc_real_val')?.value.trim().replace(',', '.')); let unit = document.getElementById('esc_real_unit')?.value || 'm'; if (isNaN(dCm) || dCm <= 0) { document.getElementById('escalaErrorMsg').innerHTML = '<div class="error-msg">❌ Distância no mapa deve ser positiva (cm).</div>'; return; } if (isNaN(realVal) || realVal <= 0) { document.getElementById('escalaErrorMsg').innerHTML = '<div class="error-msg">❌ Distância real deve ser positiva.</div>'; return; } let realCm = (unit === 'm') ? realVal * 100 : realVal * 100000; let denominadorEscala = realCm / dCm; if (denominadorEscala <= 0) throw new Error(); resultDiv.innerText = formatScale(denominadorEscala); unitDiv.innerText = "Escala numérica"; } else if (escalaCurrentMode === "distanciaReal") { let dCm = parseFloat(document.getElementById('esc_d_mapa')?.value.trim().replace(',', '.')); let escalaRaw = document.getElementById('esc_escala_den')?.value.trim(); if (isNaN(dCm) || dCm <= 0) { document.getElementById('escalaErrorMsg').innerHTML = '<div class="error-msg">❌ Distância no mapa deve ser positiva (cm).</div>'; return; } let denominador = parseScaleValue(escalaRaw); if (!denominador || denominador <= 0) { document.getElementById('escalaErrorMsg').innerHTML = '<div class="error-msg">❌ Escala inválida. Use formato 25000 ou 1:25000.</div>'; return; } let distanciaRealCm = dCm * denominador; if (distanciaRealCm >= 100000) { let km = distanciaRealCm / 100000; resultDiv.innerText = km.toLocaleString(undefined, { maximumFractionDigits: 3 }) + " km"; unitDiv.innerText = `(${distanciaRealCm.toFixed(0)} cm)`; } else if (distanciaRealCm >= 100) { let metros = distanciaRealCm / 100; resultDiv.innerText = metros.toLocaleString(undefined, { maximumFractionDigits: 2 }) + " m"; unitDiv.innerText = `(${distanciaRealCm.toFixed(0)} cm)`; } else { resultDiv.innerText = distanciaRealCm.toLocaleString(undefined, { maximumFractionDigits: 2 }) + " cm"; unitDiv.innerText = ""; } } else if (escalaCurrentMode === "distanciaMapa") { let realVal = parseFloat(document.getElementById('esc_dist_real_mapa')?.value.trim().replace(',', '.')); let unit = document.getElementById('esc_map_real_unit')?.value || 'm'; let escalaRaw = document.getElementById('esc_escala_mapa')?.value.trim(); if (isNaN(realVal) || realVal <= 0) { document.getElementById('escalaErrorMsg').innerHTML = '<div class="error-msg">❌ Distância real deve ser positiva.</div>'; return; } let denominador = parseScaleValue(escalaRaw); if (!denominador || denominador <= 0) { document.getElementById('escalaErrorMsg').innerHTML = '<div class="error-msg">❌ Escala inválida. Use formato 25000 ou 1:25000.</div>'; return; } let realCm = (unit === 'm') ? realVal * 100 : realVal * 100000; let distanciaMapaCm = realCm / denominador; if (distanciaMapaCm <= 0) throw new Error(); resultDiv.innerText = distanciaMapaCm.toLocaleString(undefined, { maximumFractionDigits: 2 }) + " cm"; unitDiv.innerText = "no mapa"; } }
+        function setEscalaMode(mode) { escalaCurrentMode = mode; document.querySelectorAll('.escala-mode-btn').forEach(btn => { if (btn.getAttribute('data-escala-mode') === mode) btn.classList.add('active'); else btn.classList.remove('active'); }); renderEscalaInputs(); document.getElementById('escalaResultValue').innerText = '—'; document.getElementById('escalaResultUnit').innerText = ''; document.getElementById('escalaErrorMsg').innerHTML = ''; }
+        document.querySelectorAll('.escala-mode-btn').forEach(btn => { btn.addEventListener('click', (e) => { let mode = btn.getAttribute('data-escala-mode'); if (mode) setEscalaMode(mode); }); }); const calcEscalaBtn = document.getElementById('calcularEscalaBtn'); if (calcEscalaBtn) calcEscalaBtn.addEventListener('click', performEscalaCalculation);
+        function converterCoordenadas() { let lat = document.getElementById('latInput').value.trim(), lon = document.getElementById('lonInput').value.trim(), res = document.getElementById('resultadoConversor'); function parseDMS(input) { let dmsRegex = /(\d+)\s*°\s*(\d+)\s*'\s*(\d+(\.\d+)?)\s*"\s*([NS])?/i; let match = input.match(dmsRegex); if (match) { let graus = parseInt(match[1]), minutos = parseInt(match[2]), segundos = parseFloat(match[3]), dir = match[5] ? match[5].toUpperCase() : null; let decimal = graus + minutos / 60 + segundos / 3600; if (dir === 'S' || dir === 'W') decimal = -decimal; return decimal; } else { let num = parseFloat(input); if (!isNaN(num)) return num; return null; } } function toDMS(decimal, isLat) { let abs = Math.abs(decimal), graus = Math.floor(abs), minutos = Math.floor((abs - graus) * 60), segundos = ((abs - graus) * 60 - minutos) * 60, dir = isLat ? (decimal >= 0 ? 'N' : 'S') : (decimal >= 0 ? 'E' : 'W'); return `${graus}°${minutos}'${segundos.toFixed(2)}"${dir}`; } let latDec = parseDMS(lat), lonDec = parseDMS(lon); if (latDec !== null && lonDec !== null) res.innerHTML = `<strong>Decimal:</strong><br>Lat: ${latDec.toFixed(6)} | Lon: ${lonDec.toFixed(6)}<br><br><strong>DMS:</strong><br>Lat: ${toDMS(latDec,true)} | Lon: ${toDMS(lonDec,false)}`; else res.innerHTML = '⚠️ Formato inválido. Use 9°32\'S ou -9.5333'; }
+        const cidadeParaFuso = { 'luanda': 'Africa/Luanda', 'lisboa': 'Europe/Lisbon', 'rio de janeiro': 'America/Sao_Paulo', 'são paulo': 'America/Sao_Paulo', 'tokyo': 'Asia/Tokyo', 'londres': 'Europe/London', 'nova york': 'America/New_York', 'moscovo': 'Europe/Moscow', 'pequim': 'Asia/Shanghai', 'sydney': 'Australia/Sydney', 'paris': 'Europe/Paris', 'dubai': 'Asia/Dubai', 'joanesburgo': 'Africa/Johannesburg', 'cairo': 'Africa/Cairo', 'buenos aires': 'America/Argentina/Buenos_Aires' };
+        async function buscarFuso(fuso) { let resDiv = document.getElementById('resultadoFuso'); resDiv.innerHTML = '<div class="fuso-relogio">⏳</div><p>Carregando...</p>'; try { let req = await fetch(`https://worldtimeapi.org/api/timezone/${fuso}`); let data = await req.json(); let datetime = new Date(data.datetime); let hora = datetime.toLocaleTimeString('pt-BR', { timeZone: fuso, hour: '2-digit', minute: '2-digit', second: '2-digit' }); let dataStr = datetime.toLocaleDateString('pt-BR', { timeZone: fuso, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); document.getElementById('fusoRelogio').textContent = hora; document.getElementById('fusoInfo').innerHTML = `📍 <strong>${fuso.split('/').pop().replace('_',' ')}</strong><br>📅 ${dataStr}<br>🕐 UTC ${data.utc_offset}<br>🌐 ${data.timezone}`; } catch (e) { document.getElementById('fusoRelogio').textContent = '--:--'; document.getElementById('fusoInfo').textContent = 'Erro ao carregar.'; } }
+        function buscarFusoPorCidade() { let cidade = document.getElementById('cidadeFuso').value.trim().toLowerCase(); if (!cidade) { toast('Digite uma cidade'); return; } let fuso = cidadeParaFuso[cidade]; if (!fuso) { document.getElementById('fusoInfo').textContent = 'Cidade não encontrada.'; document.getElementById('fusoRelogio').textContent = '--:--'; return; } buscarFuso(fuso); }
+        async function buscarPais() { let nome = document.getElementById('paisNome').value.trim(); if (!nome) { toast('Digite o nome de um país'); return; } let resDiv = document.getElementById('resultadoPais'); resDiv.innerHTML = '🔍 Buscando dados...'; try { let resp = await fetch(`https://restcountries.com/v3.1/name/${encodeURIComponent(nome)}?fullText=true`); let data = await resp.json(); if (data.status === 404) throw new Error(); let pais = data[0]; let lingua = pais.languages ? Object.values(pais.languages).join(', ') : 'N/D'; let moeda = pais.currencies ? Object.values(pais.currencies).map(c => c.name + ' (' + c.symbol + ')').join(', ') : 'N/D'; let independencia = pais.independent ? 'Sim ✅' : 'Não ou dependente'; let capital = pais.capital ? pais.capital[0] : 'N/D'; let continente = pais.continents ? pais.continents[0] : 'N/D'; let regiao = pais.subregion || 'N/D'; let area = pais.area ? pais.area.toLocaleString() + ' km²' : 'N/D'; let populacao = pais.population ? pais.population.toLocaleString() : 'N/D'; let mapaUrl = `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d${pais.latlng[0]*100000}|${pais.latlng[1]*100000}!2d${pais.latlng[1]}!3d${pais.latlng[0]}!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2z${pais.latlng[0]}%C2%B0${pais.latlng[1]}%C2%B0!5e1!3m2!1spt!2sao!4v1`; resDiv.innerHTML = `<img src="${pais.flags.png}" width="80" style="border-radius:6px;"><br><strong style="font-size:18px;">${pais.name.common}</strong> (${pais.cca3})<br><strong>🏛️ Capital:</strong> ${capital}<br><strong>👥 População:</strong> ${populacao}<br><strong>🗾 Continente:</strong> ${continente} (${regiao})<br><strong>📏 Área:</strong> ${area}<br><strong>🗣️ Língua(s):</strong> ${lingua}<br><strong>💱 Moeda:</strong> ${moeda}<br><strong>🆓 Independência:</strong> ${independencia}<br><strong>📍 Coordenadas:</strong> ${pais.latlng[0].toFixed(2)}, ${pais.latlng[1].toFixed(2)}<br><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);">🗺️ Ver localização</summary><iframe src="${mapaUrl}" width="100%" height="200" style="border-radius:10px;margin-top:6px;" allowfullscreen loading="lazy"></iframe></details>`; } catch (e) { resDiv.innerHTML = '⚠️ País não encontrado.'; } }
+        const dicionarioGeografico = []; function addTermo(termo, definicao, categoria) { dicionarioGeografico.push({ termo: termo.toLowerCase().trim(), termoOriginal: termo.trim(), definicao: definicao.trim(), categoria: categoria || 'Geral' }); }
+        const termosBase = [ ['Abalos sísmicos','Tremores da crosta terrestre...','Geofísica'], ['Abiótico','Componentes não vivos...','Ecologia'], ['Ablação','Desgaste...','Geomorfologia'] ];
+        for(let t of termosBase) addTermo(t[0],t[1],t[2]); 
+        const dicionarioFinal = []; (function initDict(){ const mapa = new Map(); dicionarioGeografico.forEach(i=>{if(!mapa.has(i.termo)){mapa.set(i.termo,i); dicionarioFinal.push(i);}}); })();
+        function buscarLocalmente(query) { const q = query.toLowerCase().trim(); if (q.length<2) return []; return dicionarioFinal.filter(item => item.termo.includes(q) || item.definicao.toLowerCase().includes(q) || item.categoria.toLowerCase().includes(q)).slice(0,20); }
+        function mostrarSugestoesDict(resultados) { const list = document.getElementById('dictSuggestionsList'); if(!list) return; list.innerHTML=''; if(resultados.length===0) { list.classList.remove('active'); return; } const icons = { Geomorfologia:'⛰️', Climatologia:'🌤️', Hidrografia:'💧', Geologia:'🪨', Cartografia:'🗺️', Biogeografia:'🌿', Pedologia:'🟤', Geofísica:'🌍', Oceanografia:'🌊', Geopolítica:'🏛️', Urbana:'🏙️', Agrária:'🌾', Econômica:'💰', Populacional:'👥', Geral:'📖' }; resultados.slice(0,10).forEach(r => { const li = document.createElement('li'); const icon = icons[r.categoria]||'📍'; li.innerHTML = `<span class="sug-icon">${icon}</span> <strong>${r.termoOriginal}</strong> <span style="color:#5a6a8a;font-size:9px;margin-left:auto;">${r.categoria}</span>`; li.addEventListener('click',()=>{ document.getElementById('dictSearchInput').value = r.termoOriginal; list.classList.remove('active'); pesquisarDicionario(r.termoOriginal); }); list.appendChild(li); }); list.classList.add('active'); }
+        function exibirResultadoDict(termo, definicao, categoria, isWikipedia=false, wikiUrl='') { const area = document.getElementById('dictResultArea'); if(!area) return; area.innerHTML=''; const card = document.createElement('div'); card.className = 'dict-result-card'+(isWikipedia?' wikipedia-source':''); card.innerHTML = `<div class="dict-term">${termo}<span class="dict-category-tag${isWikipedia?' wiki-tag':''}">${categoria}</span>${isWikipedia?'<span style="font-size:8px;color:#a78bfa;"> 🌐 Wikipedia</span>':'<span style="font-size:8px;color:#818cf8;"> ✅ GeoDict</span>'}</div><div class="dict-definition">${definicao}</div>${isWikipedia && wikiUrl ? `<a href="${wikiUrl}" target="_blank" rel="noopener" class="dict-wiki-link">📖 Ver artigo completo na Wikipedia →</a>` : ''}<div class="dict-meta"><span>${isWikipedia?'Fonte: Wikipedia API':'Fonte: GeoDict+IA'}</span><span>${new Date().toLocaleDateString('pt-BR')}</span></div>`; area.appendChild(card); const empty = document.getElementById('dictEmptyState'); if(empty) empty.style.display='none'; }
+        function exibirCarregandoDict() { const area = document.getElementById('dictResultArea'); if(!area) return; area.innerHTML = '<div class="dict-loading"><div class="dict-spinner"></div><span>Consultando a Wikipedia...</span></div>'; const empty = document.getElementById('dictEmptyState'); if(empty) empty.style.display='none'; }
+        function exibirNaoEncontradoDict(termo) { const area = document.getElementById('dictResultArea'); if(!area) return; area.innerHTML = `<div class="dict-empty-state"><span style="font-size:40px;display:block;margin-bottom:8px;">🔍</span><strong>Termo "${termo}" não encontrado</strong><p style="margin-top:4px;">Nem no dicionário local nem na Wikipedia.</p></div>`; }
+        async function buscarWikipediaDict(termo) { try { const searchUrl = `https://pt.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(termo)}`; const response = await fetch(searchUrl); if(!response.ok) { const enUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(termo)}`; const enResponse = await fetch(enUrl); if(!enResponse.ok) return null; const enData = await enResponse.json(); return { termo: enData.title + ' (EN)', definicao: enData.extract || 'Definição indisponível.', url: enData.content_urls?.desktop?.page || '' }; } const data = await response.json(); return { termo: data.title, definicao: data.extract || 'Definição indisponível.', url: data.content_urls?.desktop?.page || '' }; } catch(e) { return null; } }
+        async function pesquisarDicionario(query) { const q = query.trim(); if(q.length<2) { document.getElementById('dictResultArea').innerHTML=''; const empty = document.getElementById('dictEmptyState'); if(empty) empty.style.display=''; document.getElementById('dictSuggestionsList').classList.remove('active'); return; } const resultadosLocais = buscarLocalmente(q); mostrarSugestoesDict(resultadosLocais); const matchExato = dicionarioFinal.find(item => item.termo === q.toLowerCase()); if(matchExato) exibirResultadoDict(matchExato.termoOriginal, matchExato.definicao, matchExato.categoria, false); else if(resultadosLocais.length>0) { const primeiro = resultadosLocais[0]; exibirResultadoDict(primeiro.termoOriginal, primeiro.definicao, primeiro.categoria, false); } else { exibirCarregandoDict(); const wikiResult = await buscarWikipediaDict(q); if(wikiResult) exibirResultadoDict(wikiResult.termo, wikiResult.definicao, 'Wikipedia', true, wikiResult.url); else exibirNaoEncontradoDict(q); } }
+        function initDictionary() { const countEl = document.getElementById('dictTermCount'); if(countEl && dicionarioFinal.length>=5000) countEl.textContent = '5.000+'; else if(countEl) countEl.textContent = dicionarioFinal.length.toLocaleString('pt-BR'); const searchInput = document.getElementById('dictSearchInput'); const searchBtn = document.getElementById('dictSearchBtn'); const suggestionsList = document.getElementById('dictSuggestionsList'); if(searchBtn) searchBtn.addEventListener('click', () => { suggestionsList.classList.remove('active'); pesquisarDicionario(searchInput.value); }); if(searchInput) { searchInput.addEventListener('keydown',(e)=>{ if(e.key==='Enter') { suggestionsList.classList.remove('active'); pesquisarDicionario(searchInput.value); } }); searchInput.addEventListener('input',()=>{ const query = searchInput.value.trim(); if(query.length>=2) { const resultados = buscarLocalmente(query); mostrarSugestoesDict(resultados); } else suggestionsList.classList.remove('active'); }); } document.addEventListener('click',(e)=>{ if(!e.target.closest('.dict-search-wrapper')) suggestionsList.classList.remove('active'); }); }
+        function openSettings() { document.getElementById('settingsModal').classList.add('active'); }
+        function closeSettings() { document.getElementById('settingsModal').classList.remove('active'); }
+        function setTheme(theme) { const themes = { dark: { '--bg': '#0a0f1e', '--surface': '#131b2f', '--text': '#e8edf5', '--surface2': '#1a2540' }, light: { '--bg': '#eef2ff', '--surface': '#ffffff', '--text': '#111827', '--surface2': '#e2e8f0' }, forest: { '--bg': '#0f2a1f', '--surface': '#1a3a2a', '--text': '#e2f0e8', '--surface2': '#2a4a3a' } }; let t = themes[theme] || themes.dark; Object.entries(t).forEach(([k,v]) => document.documentElement.style.setProperty(k, v)); closeSettings(); toast(`Tema ${theme} aplicado`); localStorage.setItem('urnm_theme', theme); }
+        let savedTheme = localStorage.getItem('urnm_theme'); if(savedTheme) setTheme(savedTheme);
+        const diaryModalHTML = `<div id="diaryModal" class="diary-modal"><div class="modal-card"><h3 id="diaryModalTitle">📔 Nova anotação</h3><input type="text" id="diaryNoteTitle" placeholder="Título da observação *" maxlength="80"><input type="text" id="diaryNoteLocation" placeholder="Local / coordenadas / ponto de referência"><textarea id="diaryNoteContent" placeholder="Registre suas observações de campo..."></textarea><div class="modal-buttons"><button class="btn-cancel" id="diaryCloseModalBtn">Cancelar</button><button class="btn-save" id="diarySaveNoteBtn">Salvar anotação</button></div></div></div>`;
+        document.body.insertAdjacentHTML('beforeend', diaryModalHTML);
+        document.getElementById('diaryCloseModalBtn')?.addEventListener('click', closeDiaryModal);
+        document.getElementById('diarySaveNoteBtn')?.addEventListener('click', saveDiaryNote);
+        document.getElementById('diaryOpenModalBtn')?.addEventListener('click', openDiaryCreateModal);
+        document.getElementById('diaryClearSearchBtn')?.addEventListener('click', () => { if(document.getElementById('diarySearchInput')) document.getElementById('diarySearchInput').value = ''; renderDiaryNotes(); });
+        document.getElementById('diarySearchInput')?.addEventListener('input', () => renderDiaryNotes());
+        window.addEventListener('click', (e) => { if(e.target === document.getElementById('diaryModal')) closeDiaryModal(); });
+        // Modal criador
+        function openCreatorModal() { document.getElementById('creatorModal').classList.add('active'); }
+        function closeCreatorModal() { document.getElementById('creatorModal').classList.remove('active'); }
+        document.getElementById('aboutIconBtn')?.addEventListener('click', openCreatorModal);
+        window.onload = () => { updateUI(); if(currentUser) showSection('menu'); else showSection('login'); loadDiaryNotes(); renderEscalaInputs(); initDictionary(); };
+    </script>
+</body>
+</html>
